@@ -1,0 +1,26 @@
+{"id": "q01", "question": "How many vacation days do I earn in a year?", "relevant_doc_ids": ["pto-policy"], "reference_answer": "21 days per year (1.75 days per month)."}
+{"id": "q02", "question": "Can I carry over time off I didn't use?", "relevant_doc_ids": ["pto-policy"], "reference_answer": "Yes, up to 5 days, which must be used by March 31."}
+{"id": "q03", "question": "How long is leave for the main caregiver of a newborn?", "relevant_doc_ids": ["parental-leave"], "reference_answer": "16 weeks fully paid."}
+{"id": "q04", "question": "Which days am I expected to be in the office?", "relevant_doc_ids": ["remote-work"], "reference_answer": "Tuesday, Wednesday and Thursday (anchor days)."}
+{"id": "q05", "question": "How much money do I get to set up a desk and chair at home?", "relevant_doc_ids": ["remote-work"], "reference_answer": "A one-time $600 home office stipend."}
+{"id": "q06", "question": "What is the daily food allowance on business trips?", "relevant_doc_ids": ["expenses"], "reference_answer": "Up to $75 per day."}
+{"id": "q07", "question": "When am I allowed to fly business class?", "relevant_doc_ids": ["travel"], "reference_answer": "Only with written CFO approval."}
+{"id": "q08", "question": "What's the maximum nightly hotel rate in London?", "relevant_doc_ids": ["travel"], "reference_answer": "$350 per night."}
+{"id": "q09", "question": "What should I do if my work computer gets stolen?", "relevant_doc_ids": ["security-laptops"], "reference_answer": "Report it to security within 1 hour so it can be wiped remotely."}
+{"id": "q10", "question": "Can I use text message codes for two-factor login?", "relevant_doc_ids": ["passwords-mfa"], "reference_answer": "No, SMS codes are not an accepted second factor."}
+{"id": "q11", "question": "How quickly must someone take charge of a major customer outage?", "relevant_doc_ids": ["incident-response"], "reference_answer": "An incident commander must be assigned within 15 minutes."}
+{"id": "q12", "question": "How much extra am I paid for carrying the pager?", "relevant_doc_ids": ["on-call"], "reference_answer": "$400 per week plus $100 per out-of-hours page."}
+{"id": "q13", "question": "How heavy a load can the warehouse robot carry?", "relevant_doc_ids": ["product-atlas"], "reference_answer": "Up to 300 kg."}
+{"id": "q14", "question": "How long does it take to charge Atlas to 80%?", "relevant_doc_ids": ["product-atlas"], "reference_answer": "45 minutes."}
+{"id": "q15", "question": "What does error code E57 mean?", "relevant_doc_ids": ["atlas-troubleshooting"], "reference_answer": "Battery temperature is out of range."}
+{"id": "q16", "question": "The ring of lights on the robot keeps flashing red. How do I fix it?", "relevant_doc_ids": ["atlas-troubleshooting"], "reference_answer": "The emergency stop is engaged; twist the e-stop button clockwise to release it."}
+{"id": "q17", "question": "How many robots can one location run in the fleet software?", "relevant_doc_ids": ["product-beacon"], "reference_answer": "Up to 500 robots per site."}
+{"id": "q18", "question": "What is the API throttle limit for Beacon?", "relevant_doc_ids": ["product-beacon"], "reference_answer": "100 requests per second per site."}
+{"id": "q19", "question": "How many years is the battery covered under warranty?", "relevant_doc_ids": ["warranty-support"], "reference_answer": "2 years."}
+{"id": "q20", "question": "In which month are promotions decided?", "relevant_doc_ids": ["performance-reviews"], "reference_answer": "October."}
+{"id": "q21", "question": "How much can I spend on training and courses each year?", "relevant_doc_ids": ["learning-budget"], "reference_answer": "$1,500 per year."}
+{"id": "q22", "question": "Does the company match retirement savings?", "relevant_doc_ids": ["401k-benefits"], "reference_answer": "Yes, 100% of contributions up to 4% of salary, vesting immediately."}
+{"id": "q23", "question": "When will my logins stop working after I quit?", "relevant_doc_ids": ["offboarding"], "reference_answer": "At 17:00 local time on the last day."}
+{"id": "q24", "question": "Do I need a doctor's note when I'm out ill?", "relevant_doc_ids": ["sick-leave"], "reference_answer": "Only if out more than 3 consecutive working days."}
+{"id": "q25", "question": "Can I read work email on my own phone, and what second factor do I need for production?", "relevant_doc_ids": ["security-laptops", "passwords-mfa"], "reference_answer": "Only via the Intune-managed Outlook app; production needs a YubiKey hardware key."}
+{"id": "q26", "question": "What happens to leftover PTO and learning budget at the end of the year?", "relevant_doc_ids": ["pto-policy", "learning-budget"], "reference_answer": "Up to 5 PTO days carry over (until March 31); unused learning budget does not roll over."}
