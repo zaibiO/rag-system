@@ -31,6 +31,16 @@ Retrieval on the bundled handbook dataset (18 documents, 26 hand-labelled querie
 
 Reranking lifts top-1 accuracy from 85% (BM25) to 96%, for about 110 ms of extra latency on CPU. Reproduce with `python -m rag_system eval`. No API key is needed, because retrieval runs fully locally. The dataset is small, so treat these as a sanity check; for a standard benchmark, run the same command on BEIR SciFact (see below).
 
+With the free LLM (`nvidia/nemotron-3.5-super-vl:free`):
+
+| eval | result |
+|---|---|
+| Generation, LLM-judged (8 questions) | 100% correct, 100% faithful to the passages, 100% cite the right document |
+| Unanswerable question (*"What is the CEO's favourite colour?"*) | Says the passages don't contain it, and cites nothing |
+| Hybrid → **LLM reranker** (10 questions) | hit@1 **1.000** vs 0.900 for hybrid alone, but ~9.7 s per query vs 12 ms |
+
+The LLM reranker matches the cross-encoder's quality on this set but is roughly 80× slower than it, which is why the local cross-encoder is the default.
+
 ### What the evals showed
 
 The evals caught two problems I would not have found by trying a few questions by hand:
@@ -90,7 +100,7 @@ Use your own documents by putting `corpus.jsonl` (`{id, title, text}`) and `quer
 | `OPENROUTER_MODEL` | `nvidia/nemotron-3.5-super-vl:free` |
 | `OPENROUTER_FALLBACK_MODELS` | `google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free` |
 
-Any model on [openrouter.ai/models?q=free](https://openrouter.ai/models?q=free) works; the free list changes over time, so update these if a model disappears. Free models are rate-limited (roughly 20 requests a minute, with a daily cap), and the client retries 429s with backoff. If OpenRouter replies *"No endpoints found matching your data policy"*, allow free-model endpoints in your [OpenRouter privacy settings](https://openrouter.ai/settings/privacy).
+Any model on [openrouter.ai/models?q=free](https://openrouter.ai/models?q=free) works; the free list changes over time, so update these if a model disappears. Free models are rate-limited to roughly 20 requests a minute plus a small daily cap, which OpenRouter raises to 1,000 requests a day once you add $5 of credits. The client retries per-minute 429s with backoff. `eval-generation` makes two calls per question, so use `--limit` on the free tier. If OpenRouter replies *"No endpoints found matching your data policy"*, allow free-model endpoints in your [OpenRouter privacy settings](https://openrouter.ai/settings/privacy).
 
 ## Design notes
 
