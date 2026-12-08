@@ -6,7 +6,7 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
-from rag_system.llm import DEFAULT_MODEL, structured_call
+from rag_system.llm import model_settings, structured_call
 from rag_system.retrievers import Retriever, ScoredChunk
 
 
@@ -49,14 +49,13 @@ RERANK_SYSTEM = (
 )
 
 
-class ClaudeReranker:
+class LLMReranker:
     """LLM-as-reranker: one call grades all candidates (listwise), ties keep retriever order."""
 
-    def __init__(self, client: Any, model: str = DEFAULT_MODEL, effort: str = "low"):
+    def __init__(self, client: Any, model: str | None = None):
         self.client = client
-        self.model = model
-        self.effort = effort
-        self.name = f"claude-rerank[{model}]"
+        self.model = model or model_settings()[0]
+        self.name = f"llm-rerank[{self.model}]"
 
     def rerank(self, query: str, candidates: list[ScoredChunk], top_k: int) -> list[ScoredChunk]:
         if not candidates:
@@ -70,7 +69,6 @@ class ClaudeReranker:
             prompt=f"<query>{query}</query>\n\n{passages}",
             schema=PassageGrades,
             model=self.model,
-            effort=self.effort,
         )
         relevance = {g.passage_id: g.relevance for g in grades.grades}
         order = sorted(

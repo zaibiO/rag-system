@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from rag_system.llm import DEFAULT_MODEL, structured_call
+from rag_system.llm import structured_call
 from rag_system.retrievers import Retriever, ScoredChunk
 
 if TYPE_CHECKING:
@@ -129,7 +129,7 @@ def evaluate_generation(
     pipeline: RAGPipeline,
     queries: list[EvalQuery],
     judge_client: Any,
-    judge_model: str = DEFAULT_MODEL,
+    judge_model: str | None = None,
 ) -> dict[str, float]:
     totals = {"correct": 0, "faithful": 0, "cited_relevant_doc": 0}
     scored = [q for q in queries if q.reference_answer]
@@ -147,7 +147,6 @@ def evaluate_generation(
             ),
             schema=JudgeVerdict,
             model=judge_model,
-            effort="low",
         )
         totals["correct"] += verdict.correct
         totals["faithful"] += verdict.faithful

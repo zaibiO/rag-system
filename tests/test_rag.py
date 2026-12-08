@@ -8,25 +8,31 @@ from rag_system.datasets import load_dataset
 from rag_system.embeddings import HashingEmbedder
 from rag_system.evals import evaluate_retriever, mrr_at_k, ndcg_at_k, recall_at_k
 from rag_system.generate import CitedAnswer
+from rag_system.llm import LLMError, structured_call
 from rag_system.pipeline import RAGPipeline, RetrieverFactory
-from rag_system.rerank import ClaudeReranker, PassageGrade, PassageGrades, RerankingRetriever
+from rag_system.rerank import LLMReranker, PassageGrade, PassageGrades, RerankingRetriever
 from rag_system.retrievers import reciprocal_rank_fusion
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "handbook"
 
 
 class FakeClient:
-    """Stands in for anthropic.Anthropic: returns queued structured outputs."""
+    """Stands in for openai.OpenAI pointed at OpenRouter: returns queued replies.
 
-    def __init__(self, outputs):
+    A reply can be a Pydantic object (sent as JSON) or a raw string (sent as-is).
+    """
+
+    def __init__(self, replies):
         self.calls = []
-        outputs = list(outputs)
+        replies = list(replies)
 
-        def parse(**kwargs):
-            self.calls.append(kwargs)
-            return SimpleNamespace(stop_reason="end_turn", stop_details=None, parsed_output=outputs.pop(0))
+        def create(**kwargs):
+            self.calls.append(kwargs | {"messages": list(kwargs["messages"])})
+            reply = replies.pop(0)
+            text = reply if isinstance(reply, str) else reply.model_dump_json()
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text), finish_reason="stop")])
 
-        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=create))
 
 
 @pytest.fixture(scope="module")
@@ -71,16 +77,35 @@ def test_bm25_and_hybrid_find_the_right_documents(handbook):
         assert report.metrics["hit@5"] >= 0.6, (config, report.metrics)
 
 
-def test_claude_reranker_orders_by_grade(handbook):
+def test_llm_reranker_orders_by_grade(handbook):
     chunks, _ = handbook
     base = RetrieverFactory(chunks, HashingEmbedder()).build("bm25")
     candidates = base.retrieve("robot error E57", 3)
     ids = [c.chunk.id for c in candidates]
     grades = PassageGrades(grades=[PassageGrade(passage_id=ids[0], relevance=0), PassageGrade(passage_id=ids[2], relevance=3)])
     client = FakeClient([grades])
-    reranked = RerankingRetriever(base, ClaudeReranker(client), candidate_k=3).retrieve("robot error E57", 2)
+    reranked = RerankingRetriever(base, LLMReranker(client), candidate_k=3).retrieve("robot error E57", 2)
     assert reranked[0].chunk.id == ids[2]
-    assert client.calls[0]["output_config"] == {"effort": "low"}
+
+
+def test_structured_call_repairs_invalid_json(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_MODEL", raising=False)
+    monkeypatch.delenv("OPENROUTER_FALLBACK_MODELS", raising=False)
+    good = CitedAnswer(answer="ok", citations=[], answerable=True)
+    client = FakeClient(["Sure! Here you go: {not json", "```json\n" + good.model_dump_json() + "\n```"])
+    result = structured_call(client, system="s", prompt="p", schema=CitedAnswer)
+    assert result == good
+    first, second = client.calls
+    assert first["model"] == "nvidia/nemotron-3.5-super-vl:free"
+    assert first["extra_body"]["models"][0] == first["model"] and len(first["extra_body"]["models"]) == 3
+    assert "JSON Schema" in first["messages"][0]["content"]
+    assert second["messages"][-1]["content"].startswith("That reply was not valid")
+
+
+def test_structured_call_gives_up_after_one_repair():
+    client = FakeClient(["nope", "still nope"])
+    with pytest.raises(LLMError):
+        structured_call(client, system="s", prompt="p", schema=CitedAnswer)
 
 
 def test_pipeline_drops_citations_it_never_showed(handbook):
@@ -92,5 +117,4 @@ def test_pipeline_drops_citations_it_never_showed(handbook):
     result = RAGPipeline(retriever, client, k=3).ask("What does error code E57 mean?")
     assert result.citations == [shown[0].chunk.id]
     request = client.calls[0]
-    assert request["model"] == "claude-opus-5-5"
-    assert "E57" in request["messages"][0]["content"]
+    assert "E57" in request["messages"][-1]["content"]

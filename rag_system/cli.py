@@ -27,7 +27,7 @@ def _factory(args, needs_client: bool) -> tuple[RetrieverFactory, list]:
 
 def cmd_eval(args) -> None:
     configs = args.configs.split(",")
-    factory, queries = _factory(args, needs_client="hybrid+claude-rerank" in configs)
+    factory, queries = _factory(args, needs_client="hybrid+llm-rerank" in configs)
     if args.limit:
         queries = queries[: args.limit]
     reports = []

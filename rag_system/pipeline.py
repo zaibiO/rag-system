@@ -8,11 +8,10 @@ from typing import Any
 from rag_system.chunking import Chunk
 from rag_system.embeddings import Embedder
 from rag_system.generate import generate_answer
-from rag_system.llm import DEFAULT_MODEL
-from rag_system.rerank import ClaudeReranker, CrossEncoderReranker, RerankingRetriever
+from rag_system.rerank import CrossEncoderReranker, LLMReranker, RerankingRetriever
 from rag_system.retrievers import BM25Retriever, DenseRetriever, HybridRetriever, Retriever, ScoredChunk
 
-CONFIGS = ("bm25", "dense", "hybrid", "hybrid+rerank", "hybrid+claude-rerank")
+CONFIGS = ("bm25", "dense", "hybrid", "hybrid+rerank", "hybrid+llm-rerank")
 
 
 class RetrieverFactory:
@@ -53,10 +52,10 @@ class RetrieverFactory:
         if config == "hybrid+rerank":
             reranker = self._get("cross-encoder", CrossEncoderReranker)
             return RerankingRetriever(hybrid(), reranker, self.candidate_k)
-        if config == "hybrid+claude-rerank":
+        if config == "hybrid+llm-rerank":
             if self.client is None:
-                raise ValueError("hybrid+claude-rerank needs an Anthropic client")
-            return RerankingRetriever(hybrid(), ClaudeReranker(self.client), self.candidate_k)
+                raise ValueError("hybrid+llm-rerank needs an LLM client (OpenRouter)")
+            return RerankingRetriever(hybrid(), LLMReranker(self.client), self.candidate_k)
         raise ValueError(f"Unknown retriever config {config!r}; choose from {', '.join(CONFIGS)}")
 
     def _require_embedder(self) -> Embedder:
@@ -79,7 +78,7 @@ class RAGResult:
 
 
 class RAGPipeline:
-    def __init__(self, retriever: Retriever, client: Any, model: str = DEFAULT_MODEL, k: int = 5):
+    def __init__(self, retriever: Retriever, client: Any, model: str | None = None, k: int = 5):
         self.retriever = retriever
         self.client = client
         self.model = model

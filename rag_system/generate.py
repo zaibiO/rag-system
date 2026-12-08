@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from rag_system.llm import DEFAULT_MODEL, structured_call
+from rag_system.llm import structured_call
 from rag_system.retrievers import ScoredChunk
 
 ANSWER_SYSTEM = """You answer questions using only the context passages you are given.
@@ -34,8 +34,7 @@ def generate_answer(
     client: Any,
     question: str,
     chunks: list[ScoredChunk],
-    model: str = DEFAULT_MODEL,
-    effort: str = "medium",
+    model: str | None = None,
 ) -> CitedAnswer:
     if not chunks:
         return CitedAnswer(answer="No relevant documents were found.", citations=[], answerable=False)
@@ -45,7 +44,6 @@ def generate_answer(
         prompt=f"<context>\n{format_context(chunks)}\n</context>\n\n<question>{question}</question>",
         schema=CitedAnswer,
         model=model,
-        effort=effort,
     )
     # Drop citations to passages the model was never shown.
     allowed = {c.chunk.id for c in chunks}
